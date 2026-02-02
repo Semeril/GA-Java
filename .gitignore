@@ -1,0 +1,55 @@
+# Java / JVM
+*.class
+hs_err_pid*
+replay_pid*
+*.log
+
+# Build directories
+/bin/
+/out/
+/target/
+/build/
+
+# Packaging
+*.jar
+*.war
+*.ear
+
+# IDEs and editors
+/.idea/
+*.iml
+*.iws
+/.classpath
+/.project
+/.settings/
+.vscode/
+
+# Gradle
+.gradle/
+
+# Maven
+.pom.xml.tag
+.pom.xml.releaseBackup
+.pom.xml.versionsBackup
+.release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs, temp files, and other
+*.tmp
+*.swp
+*.swo
+*~
+
+# Test / coverage
+/site/
+/coverage/
+
+# Keep committed libraries (do not ignore /lib/) unless you intentionally want them ignored
+# If you prefer to ignore libs, uncomment the following line:
+# /lib/
