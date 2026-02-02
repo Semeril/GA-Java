@@ -1,18 +1,17 @@
 package com.rceme.topology;
 
 import java.util.ArrayList;
-import java.util.function.DoubleUnaryOperator;
 
 class Node {
     static int latestId = 0;
     int id;
-    DoubleUnaryOperator activation;
+    Activation activation;
     double input = 0;
     NodeType type;
     ArrayList<Connection> forwardConnections = new ArrayList<>();
     double bias;
 
-    Node(NodeType type, double bias, DoubleUnaryOperator activation) {
+    Node(NodeType type, double bias, Activation activation) {
         this.bias = bias;
         this.type = type;
         this.activation = activation;
@@ -22,7 +21,7 @@ class Node {
 
     static class InputNode extends Node {
         InputNode() {
-            super(NodeType.INPUT, 0, n -> n);
+            super(NodeType.INPUT, 0, Activation.IDENTITY);
         }
     }
 
@@ -36,16 +35,16 @@ class Node {
     @Override
     public String toString() {
         StringBuilder bld = new StringBuilder();
-        bld.append("[id: " + this.id + ", connections: (");
+        bld.append("{" + this.id + "@" + "{");
         for (Connection connection : forwardConnections) {
             bld.append(connection.toString());
             if (connection != forwardConnections.getLast()) {
-                bld.append(", ");
+                bld.append("#");
             }
         }
-        bld.append("), bias: " + this.bias + ", type: " + this.type + ", activation: ");
+        bld.append("}@" + this.bias + "@" + this.type + "@");
         bld.append(activation);
-        bld.append("]");
+        bld.append("}");
         return bld.toString();
     }
 }

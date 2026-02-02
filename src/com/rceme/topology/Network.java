@@ -2,12 +2,11 @@ package com.rceme.topology;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.DoubleUnaryOperator;
 
 public class Network {
     private ArrayList<Node> nodes = new ArrayList<>();
 
-    public void addNode(NodeType type, double bias, DoubleUnaryOperator activation) {
+    public void addNode(NodeType type, double bias, Activation activation) {
         nodes.add(new Node(type, bias, activation));
     }
 
@@ -42,10 +41,36 @@ public class Network {
     @Override
     public String toString() {
         StringBuilder bld = new StringBuilder();
+        bld.append("{");
         for (Node node : nodes) {
             bld.append(node.toString());
+            if (node != nodes.getLast()) {
+                bld.append("!");
+            }
         }
+        bld.append("}");
         return bld.toString();
     }
 
+    public static Network parseNetwork(String str) {
+        Network network = new Network();
+        String[] arrayOfNodeStrings = str.substring(1, str.length() - 1).split("!");
+        for (String nodeString : arrayOfNodeStrings) {
+            String[] arrayOfAtributes = nodeString.substring(1, nodeString.length() - 1).split("@");
+            network.addNode(NodeType.valueOf(arrayOfAtributes[3]), Double.parseDouble(arrayOfAtributes[2]),
+                    Activation.valueOf(arrayOfAtributes[4]));
+        }
+        for (String nodeString : arrayOfNodeStrings) {
+            String[] arrayOfAtributes = nodeString.substring(1, nodeString.length() - 1).split("@");
+            String[] arrayOfConnections = arrayOfAtributes[1].substring(1, arrayOfAtributes[1].length() - 1).split("#");
+            for (String conn : arrayOfConnections) {
+                if (conn.equals(""))
+                    continue;
+                String[] idAndWeight = conn.substring(1, conn.length() - 1).split(":");
+                network.connectNodes(Integer.parseInt(arrayOfAtributes[0]), Integer.parseInt(idAndWeight[0]),
+                        Double.parseDouble(idAndWeight[1]));
+            }
+        }
+        return network;
+    }
 }

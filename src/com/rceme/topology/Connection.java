@@ -1,8 +1,8 @@
 package com.rceme.topology;
 
 final class Connection {
-    Node partner;
-    double weight;
+    final Node partner;
+    final double weight;
 
     Connection(Node from, Node to, double weight) {
         this.partner = to;
@@ -12,6 +12,6 @@ final class Connection {
 
     @Override
     public String toString() {
-        return "<id: " + this.partner.id + ", w: " + this.weight + ">";
+        return "{" + this.partner.id + ":" + this.weight + "}";
     }
 }
