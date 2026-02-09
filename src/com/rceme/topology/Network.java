@@ -1,76 +1,86 @@
 package com.rceme.topology;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.io.Serializable;
+import java.util.Arrays;
 
-public class Network {
-    private ArrayList<Node> nodes = new ArrayList<>();
+public class Network implements Serializable {
+  double[] nodes;
+  double[][] edges;
+  Activation activationFunction;
+  int outs;
+  int ins;
 
-    public void addNode(NodeType type, double bias, Activation activation) {
-        nodes.add(new Node(type, bias, activation));
+  public Network(int numberOfNodes, int ins, int outs, Activation activationFunction) {
+    this.nodes = new double[numberOfNodes];
+    this.edges = new double[numberOfNodes][numberOfNodes];
+    this.activationFunction = activationFunction;
+    this.ins = ins;
+    this.outs = outs;
+  }
+
+  public void setBias(int node, double bias) {
+    edges[node][node] = bias;
+  }
+
+  public void setWeight(int fromNode, int toNode, double weight) {
+    edges[fromNode][toNode] = weight;
+  }
+
+  public double[] run(double... input) {
+    double[] y = new double[outs];
+    System.arraycopy(input, 0, nodes, 0, input.length);
+
+    for (int i = 0; i < nodes.length; i++) {
+      if (i >= ins) {
+        nodes[i] = activationFunction.applyAsDouble(nodes[i] + edges[i][i]);
+      }
+      for (int j = i + 1; j < nodes.length; j++) {
+        nodes[j] += nodes[i] * edges[i][j];
+      }
     }
 
-    public void addInputNode() {
-        nodes.add(new Node.InputNode());
-    }
+    System.arraycopy(nodes, nodes.length - outs, y, 0, outs);
+    Arrays.fill(nodes, 0);
 
-    public void connectNodes(int id1, int id2, double weight) {
-        new Connection(nodes.get(id1), nodes.get(id2), weight);
-    }
+    return y;
+  }
 
-    public List<Double> run(double... inputs) {
-        ArrayList<Double> output = new ArrayList<>();
-        int idx = 0;
-        for (Node node : nodes) {
-            switch (node.type) {
-            case INPUT -> {
-                node.input = inputs[idx];
-                node.feedForwardAndReset();
-            }
-            case HIDDEN -> node.feedForwardAndReset();
-            case OUTPUT -> {
-                output.add(node.activation.applyAsDouble(node.input + node.bias));
-                node.input = 0;
-            }
-            }
-            idx++;
+  @Override
+  public String toString() {
+    StringBuilder builder = new StringBuilder();
+    builder.append(nodes.length).append("?");
+    builder.append(ins).append("?");
+    builder.append(outs).append("?");
+    builder.append(activationFunction).append("?");
+    for (int i = 0; i < nodes.length; i++) {
+      for (int j = i; j < nodes.length; j++) {
+        if (edges[i][j] != 0) {
+          builder
+              .append(i)
+              .append(",")
+              .append(j)
+              .append(",")
+              .append(edges[i][j])
+              .append((i == nodes.length - 1) ? "" : ";");
         }
-        return output;
+      }
     }
+    return builder.toString();
+  }
 
-    @Override
-    public String toString() {
-        StringBuilder bld = new StringBuilder();
-        bld.append("{");
-        for (Node node : nodes) {
-            bld.append(node.toString());
-            if (node != nodes.getLast()) {
-                bld.append("!");
-            }
-        }
-        bld.append("}");
-        return bld.toString();
-    }
+  public Network(String encoded) {
+    String[] networkParts = encoded.split("?");
+    this.nodes = new double[Integer.parseInt(networkParts[0])];
+    this.edges = new double[Integer.parseInt(networkParts[0])][Integer.parseInt(networkParts[0])];
 
-    public static Network parseNetwork(String str) {
-        Network network = new Network();
-        String[] arrayOfNodeStrings = str.substring(1, str.length() - 1).split("!");
-        for (String nodeString : arrayOfNodeStrings) {
-            String[] arrayOfAtributes = nodeString.substring(1, nodeString.length() - 1).split("@");
-            network.addNode(NodeType.valueOf(arrayOfAtributes[3]), Double.parseDouble(arrayOfAtributes[2]),
-                    Activation.valueOf(arrayOfAtributes[4]));
-        }
-        for (String nodeString : arrayOfNodeStrings) {
-            String[] arrayOfAtributes = nodeString.substring(1, nodeString.length() - 1).split("@");
-            String[] arrayOfConnections = arrayOfAtributes[1].substring(1, arrayOfAtributes[1].length() - 1).split("#");
-            for (String conn : arrayOfConnections) {
-                if (conn.equals(""))
-                    continue;
-                String[] idAndWeight = conn.substring(1, conn.length() - 1).split(":");
-                network.connectNodes(Integer.parseInt(arrayOfAtributes[0]), Integer.parseInt(idAndWeight[0]),
-                        Double.parseDouble(idAndWeight[1]));
-            }
-        }
-        return network;
+    this.ins = Integer.parseInt(networkParts[1]);
+    this.outs = Integer.parseInt(networkParts[2]);
+    this.activationFunction = Activation.valueOf(networkParts[3]);
+    String[] connections = networkParts[4].split(";");
+    for (String string : connections) {
+      String[] connParts = string.split(",");
+      setWeight(Integer.parseInt(connParts[0]), Integer.parseInt(connParts[1]), Double.parseDouble(connParts[2]));
     }
+  }
+
 }
