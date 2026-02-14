@@ -8,14 +8,46 @@ public class Network implements Serializable {
   double[][] edges;
   Activation activationFunction;
   int outs;
+
+  public void setOuts(int outs) {
+    this.outs = outs;
+  }
+
   int ins;
 
-  public Network(int numberOfNodes, int ins, int outs, Activation activationFunction) {
+  public void setIns(int ins) {
+    this.ins = ins;
+  }
+
+  public Network(int numberOfNodes, Activation activationFunction) {
     this.nodes = new double[numberOfNodes];
     this.edges = new double[numberOfNodes][numberOfNodes];
     this.activationFunction = activationFunction;
-    this.ins = ins;
-    this.outs = outs;
+  }
+
+  public void updateIO() {
+    int i = 0;
+    int o = 0;
+    for (int j = 0; j < nodes.length; j++) {
+      boolean isInput = true;
+      boolean isOutput = true;
+      for (int j2 = 0; j2 < nodes.length; j2++) {
+        if (edges[j2][j] != 0 && j != j2) {
+          isInput = false;
+        }
+        if (edges[j][j2] != 0 && j != j2) {
+          isOutput = false;
+        }
+      }
+      if (isInput) {
+        i++;
+      }
+      if (isOutput) {
+        o++;
+      }
+    }
+    ins = i;
+    outs = o;
   }
 
   public void setBias(int node, double bias) {
@@ -61,15 +93,15 @@ public class Network implements Serializable {
               .append(j)
               .append(",")
               .append(edges[i][j])
-              .append((i == nodes.length - 1) ? "" : ";");
+              .append(";");
         }
       }
     }
-    return builder.toString();
+    return builder.deleteCharAt(builder.lastIndexOf(";")).toString();
   }
 
   public Network(String encoded) {
-    String[] networkParts = encoded.split("?");
+    String[] networkParts = encoded.split("\\?");
     this.nodes = new double[Integer.parseInt(networkParts[0])];
     this.edges = new double[Integer.parseInt(networkParts[0])][Integer.parseInt(networkParts[0])];
 

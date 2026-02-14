@@ -57,8 +57,7 @@ public class Genome {
   }
 
   public Network toNetwork(Activation activation) {
-    Network network = new Network(biases.length + topology[0], topology[0],
-        topology[topology.length - 1], activation);
+    Network network = new Network(biases.length + topology[0], activation);
     for (int i = 0; i < biases.length; i++) {
       network.setBias(i + topology[0], biases[i]);
     }
@@ -72,6 +71,7 @@ public class Genome {
       }
       id0 += topology[i];
     }
+    network.updateIO();
     return network;
   }
 }
